@@ -466,6 +466,8 @@
       .modal-backdrop { padding: 7px; }
       .modal { max-height: calc(100vh - 14px); border-radius: 16px; }
     }
+/* DPRO PHOTO common UI R1: isolated styles */
+.photo-common-back{margin:0 0 12px}.pc-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}.pc-controls button,.pc-cell button{font:inherit;border:1px solid #c9dfda;background:#fff;color:#103f3c;border-radius:8px;min-height:42px;padding:8px;cursor:pointer}.pc-controls button[aria-pressed=true]{background:#176749;color:white}.pc-controls button:disabled{opacity:.5}.pc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:14px 0}.pc-wd{text-align:center;font-size:12px}.pc-cell{min-width:0;min-height:70px;border:1px solid #d5e4df;border-radius:9px;padding:4px;overflow-wrap:anywhere}.pc-cell button{width:100%;min-width:0;padding:4px}.pc-cell small{display:block;font-size:11px}.pc-selected{background:#e2f1e7;border:2px solid #176749}.pc-note{font-size:13px;color:#536d63}.pc-entry{display:grid;gap:6px;padding:10px;border-bottom:1px solid #d5e4df;overflow-wrap:anywhere}.pc-entry button{justify-self:start}.stat-card[data-view-jump]{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;min-width:0;overflow-wrap:anywhere}.stat-card[data-view-jump]:focus-visible{outline:3px solid #176749}.stat-card[data-view-jump] strong{display:flex;gap:4px;align-items:baseline;flex-wrap:wrap;line-height:1.3}.photo-common-guide{margin-top:auto;border-top:1px solid #c9dfda;padding:10px 0}.photo-common-guide .nav-btn{width:100%}@media(max-width:760px){.pc-cell{padding:2px}.pc-cell button{font-size:10px;padding:2px}.pc-cell small{font-size:10px}}@media print{body:has(#view-calendar.active) .topbar,body:has(#view-calendar.active) .sidebar,body:has(#view-calendar.active) .pc-controls,body:has(#view-calendar.active) .photo-common-back,body:has(#view-calendar.active) .pc-entry button{display:none!important}body:has(#view-calendar.active) .layout{display:block!important}body:has(#view-calendar.active) .content{padding:0!important}}
   </style>
 </head>
 <body>
@@ -517,6 +519,7 @@
         <nav class="side-nav" aria-label="管理メニュー">
           <button class="nav-btn active" data-view="dashboard" type="button"><span class="nav-icon">⌂</span><span>ダッシュボード</span><span id="navDashboardBadge" class="nav-badge">-</span></button>
           <button class="nav-btn" data-view="today" type="button"><span class="nav-icon">日</span><span>今日の撮影</span><span id="navTodayBadge" class="nav-badge">-</span></button>
+          <button class="nav-btn" data-view="calendar" type="button"><span class="nav-icon">暦</span><span>撮影予約カレンダー</span></button>
           <button class="nav-btn" data-view="reservations" type="button"><span class="nav-icon">予</span><span>予約一覧</span></button>
           <button class="nav-btn" data-view="customers" type="button"><span class="nav-icon">顧</span><span>顧客検索</span></button>
           <button id="followupNavBtn" class="nav-btn" data-view="followup" type="button"><span class="nav-icon">育</span><span>顧客フォロー</span><span id="navFollowupBadge" class="nav-badge">-</span></button>
@@ -524,6 +527,7 @@
           <button class="nav-btn" data-view="tasks" type="button"><span class="nav-icon">✓</span><span>タスク・再注文</span><span id="navTaskBadge" class="nav-badge">-</span></button>
           <button class="nav-btn" data-view="settings" type="button"><span class="nav-icon">設</span><span>店舗設定</span></button>
         </nav>
+        <div class="photo-common-guide"><button class="nav-btn" data-view="guide" type="button">操作ガイド</button></div>
         <div class="sidebar-footer">DPROフォトスタジオ<br />写真館業務管理システム</div>
       </aside>
 
@@ -576,6 +580,8 @@
           </section>
         </section>
 
+        <section id="view-calendar" class="view"><div class="page-head"><div><h2>撮影予約カレンダー</h2><p>日・週・月の撮影予定。予約状態は既存の予約一覧から取得します。</p></div></div><section class="panel" id="photoCommonCalendar"></section></section>
+        <section id="view-guide" class="view"><div class="page-head"><div><h2>操作ガイド</h2><p>撮影予約から納品、再注文・顧客フォローまで</p></div></div><section class="panel"><p>カレンダーから日付を選択し、当日の撮影または電話・店頭予約へ進んでください。</p><p>予約一覧 → 受付・撮影進行 → 撮影カルテ → セレクト・納品 → 再注文・顧客フォロー。</p><p><a href="DPRO_TUTORIAL_PHOTO_QUICK_START_V1.0.pdf" target="_blank" rel="noopener">クイックスタートPDF</a>　<a href="DPRO_TUTORIAL_PHOTO_DETAILED_MANUAL_V1.0.pdf" target="_blank" rel="noopener">詳細マニュアルPDF</a></p></section></section>
         <section id="view-reservations" class="view">
           <div class="page-head">
             <div><h2>予約一覧</h2><p>日付・予約状態・来店状態・撮影後状態で絞り込めます。</p></div>
@@ -1108,8 +1114,9 @@
         ["セレクト待ち", c.selection_pending || 0, "件", "ギャラリー案内準備", "alert"],
         ["納品進行中", c.delivery_in_progress || 0, "件", "準備・案内・受取", "info"],
         ["再注文相談", c.reorder_open || 0, "件", "追加プリント等", ""],
+        ["撮影予約カレンダー", c.today_reservations || 0, "件", "日・週・月（本日の件数）", ""],
       ];
-      $("dashboardStats").innerHTML = stats.map(([name, value, unit, note, tone]) => `<article class="stat-card ${tone}"><span>${esc(name)}</span><strong>${esc(value)}<small style="display:inline;margin-left:3px;font-size:12px;">${esc(unit)}</small></strong><small>${esc(note)}</small></article>`).join("");
+      $("dashboardStats").innerHTML = stats.map(([name, value, unit, note, tone], i) => `<button type="button" data-view-jump="${['today','today','tasks','post','post','tasks','calendar'][i]}" class="stat-card ${tone}"><span>${esc(name)}</span><strong>${esc(value)}<small style="display:inline;margin-left:3px;font-size:12px;">${esc(unit)}</small></strong><small>${esc(note)}</small></button>`).join("");
       $("dashboardToday").innerHTML = renderTimeline(data.today || [], 5);
       $("dashboardTasks").innerHTML = renderTasks(data.tasks || [], 6);
       $("dashboardPost").innerHTML = renderPostItems(data.post_production || [], 5);
@@ -1488,11 +1495,25 @@
       toast("店舗設定を保存しました。");
     }
 
+    /* PHOTO common UI R1: read-only calendar; existing authenticated endpoint and existing booking/detail flows. */
+    const photoCal = {mode:'month', selected:null, rows:[], busy:false, error:'', generation:0, truncated:false};
+    const pcDays=['日','月','火','水','木','金','土'];
+    function pcAdd(d,n){const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10);}
+    function pcDow(d){return new Date(d+'T12:00:00Z').getUTCDay();}
+    function pcRange(){const d=photoCal.selected;if(photoCal.mode==='day')return[d,d];if(photoCal.mode==='week'){const a=pcAdd(d,-pcDow(d));return[a,pcAdd(a,6)];}const a=d.slice(0,7)+'-01',x=new Date(a+'T12:00:00Z');x.setUTCMonth(x.getUTCMonth()+1);return[a,pcAdd(x.toISOString().slice(0,10),-1)];}
+    function pcDate(r){if(/^\d{4}-\d{2}-\d{2}$/.test(String(r.local_reservation_date||'')))return r.local_reservation_date;const x=new Date(r.start_at);return isNaN(x)?'':new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(x);}
+    function pcRows(d){return photoCal.rows.filter(r=>pcDate(r)===d).sort((a,b)=>String(a.start_at||a.local_start_time||'').localeCompare(String(b.start_at||b.local_start_time||'')));}
+    function pcRender(){const root=$('photoCommonCalendar');if(!root||!state.verified||state.view!=='calendar')return;const [from,to]=pcRange(),d=photoCal.selected,mode=photoCal.mode;const row=r=>`<div class="pc-entry"><b>${esc(r.local_start_time||fmtTime(r.start_at))}〜${esc(fmtTime(r.end_at))} ${esc(customerName(r))} 様</b><span>${esc(planName(r))}｜${esc(getLabel('reservationStatus',r.reservation_status))}｜${esc(getLabel('visitStatus',r.visit_status))}</span><button type="button" class="btn btn-small btn-secondary" data-open-reservation="${esc(reservationId(r))}">詳細・進行</button></div>`;let body='';if(mode!=='day'){let cells=mode==='month'?'<span></span>'.repeat(pcDow(from)):'';for(let k=from;k<=to;k=pcAdd(k,1)){const list=pcRows(k);cells+=`<div class="pc-cell ${k===d?'pc-selected':''}"><button type="button" data-pc-date="${k}">${Number(k.slice(5,7))}/${Number(k.slice(8))}（${pcDays[pcDow(k)]}）<small>${photoCal.busy||photoCal.error?'—':list.length+'件'}</small></button>${mode==='week'?list.slice(0,5).map(r=>`<small>${esc(r.local_start_time||fmtTime(r.start_at))} ${esc(planName(r))}</small>`).join('')+(list.length>5?'<small>他 '+(list.length-5)+'件</small>':''):''}</div>`}body=`<div class="pc-grid">${pcDays.map(w=>`<strong class="pc-wd">${w}</strong>`).join('')}${cells}</div>`;}root.innerHTML=`<div class="pc-controls"><button type="button" data-pc-move="-1">← 前へ</button><button type="button" data-pc-today>今日</button><button type="button" data-pc-move="1">次へ →</button><b>${esc(mode==='month'?d.slice(0,7):mode==='week'?from+' ～ '+to:d)}</b><div class="pc-controls">${[['month','月'],['week','週'],['day','日']].map(([k,t])=>`<button type="button" data-pc-mode="${k}" aria-pressed="${mode===k}">${t}</button>`).join('')}<button type="button" data-pc-reload>更新</button><button type="button" data-pc-print>印刷</button></div></div><p role="status" class="pc-note">${photoCal.busy?'読み込み中…':photoCal.error?esc(photoCal.error):photoCal.truncated?'取得上限300件に達しました。週・日表示で確認してください。':'予約一覧の取得結果です。空き枠の判定・登録は従来の予約画面で行います。'}</p>${body}<h3>${esc(d)} の撮影予定</h3><div class="pc-controls"><button type="button" data-pc-day>当日の撮影を開く</button><button type="button" data-pc-book ${d<C.todayYmd()?'disabled':''}>＋ 選択日で電話・店頭予約</button></div>${photoCal.busy||photoCal.error?'':pcRows(d).map(row).join('')||'<div class="empty">取得した予約はありません。</div>'}`;}
+    async function pcLoad(){if(!state.verified||state.view!=='calendar')return;photoCal.selected ||= C.todayYmd();const gen=++photoCal.generation,[from,to]=pcRange();photoCal.rows=[];photoCal.busy=true;photoCal.error='';photoCal.truncated=false;pcRender();try{const data=await C.adminGet(C.ENDPOINTS.ADMIN_RESERVATIONS,{date_from:from,date_to:to,limit:300});if(gen!==photoCal.generation||state.view!=='calendar'||!state.verified)return;if(!Array.isArray(data?.reservations))throw Error('予約一覧の応答形式が不正です');photoCal.rows=data.reservations.filter(r=>{const k=pcDate(r);return k>=from&&k<=to;});photoCal.truncated=data.reservations.length>=300;}catch(e){if(gen!==photoCal.generation||state.view!=='calendar')return;photoCal.error='予約一覧を取得できませんでした。更新してください。';}finally{if(gen===photoCal.generation&&state.view==='calendar'){photoCal.busy=false;pcRender();}}}
+    function pcAction(event){const b=event.target.closest('#photoCommonCalendar button');if(!b||!state.verified||state.view!=='calendar')return;const q=b.dataset;if(q.pcMode){photoCal.mode=q.pcMode;pcLoad();}else if(q.pcMove){const n=Number(q.pcMove);if(photoCal.mode==='month'){const x=new Date(photoCal.selected.slice(0,7)+'-01T12:00:00Z');x.setUTCMonth(x.getUTCMonth()+n);photoCal.selected=x.toISOString().slice(0,10);}else photoCal.selected=pcAdd(photoCal.selected,n*(photoCal.mode==='week'?7:1));pcLoad();}else if('pcToday' in q){photoCal.selected=C.todayYmd();pcLoad();}else if(q.pcDate){photoCal.selected=q.pcDate;pcRender();}else if('pcReload'in q){pcLoad();}else if('pcDay'in q){const d=photoCal.selected;$('todayDate').value=d;$('todayDate').dispatchEvent(new Event('change',{bubbles:true}));const hadRows=state.dayRows.length;switchView('today');if(hadRows)loadToday().catch(()=>{});}else if('pcBook'in q&&photoCal.selected>=C.todayYmd()){openManualModal();$('manualDate').value=photoCal.selected;$('manualDate').dispatchEvent(new Event('change',{bubbles:true}));}else if('pcPrint'in q){window.print();}}
+
     function switchView(view) {
+      if (state.view === "calendar" && view !== "calendar") photoCal.generation++;
       state.view = view;
       document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
       document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === `view-${view}`));
       window.location.hash = view;
+      if (view === "calendar") pcLoad();
       if (view === "today" && !state.dayRows.length) loadToday().catch(() => {});
       if (view === "reservations" && !state.reservationRows.length) searchReservations().catch(() => {});
       if (view === "followup" && followupEnabled() && !state.followupSummary) loadFollowupSummary().catch(() => {});
@@ -1504,6 +1525,7 @@
       state.dashboard = await runBusy("最新情報へ更新しています...", () => C.adminGet(C.ENDPOINTS.ADMIN_DASHBOARD));
       renderDashboard(); renderPostBoard(); renderTaskBoard(); updateNavBadges();
       if (state.view === "today") await loadToday();
+      if (state.view === "calendar") await pcLoad();
       toast("最新情報へ更新しました。");
     }
 
@@ -2019,6 +2041,8 @@
     }
 
     function initEvents() {
+      document.querySelectorAll('.view:not(#view-dashboard)').forEach(v=>{const b=document.createElement('button');b.type='button';b.className='btn btn-neutral photo-common-back';b.dataset.viewJump='dashboard';b.textContent='← ダッシュボードに戻る';v.prepend(b);});
+      document.addEventListener('click',pcAction);
       $("adminVerifyBtn").addEventListener("click", verifyAndStart);
       $("adminCodeInput").addEventListener("keydown", (e) => { if (e.key === "Enter") verifyAndStart(); });
       $("showAdminCode").addEventListener("change", (e) => { $("adminCodeInput").type = e.target.checked ? "text" : "password"; });
@@ -2098,7 +2122,7 @@
       const saved = C.getAdminCode();
       $("adminCodeInput").value = saved;
       const hash = location.hash.replace("#", "");
-      if (["dashboard","today","reservations","customers","followup","post","tasks","settings"].includes(hash)) state.view = hash;
+      if (["dashboard","today","calendar","reservations","customers","followup","post","tasks","settings","guide"].includes(hash)) state.view = hash;
       if (saved) {
         try { await verifyAndStart(); switchView(state.view); }
         catch (_) { $("authGate").hidden = false; $("ownerApp").hidden = true; }

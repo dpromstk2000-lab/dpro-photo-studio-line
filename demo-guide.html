@@ -86,7 +86,7 @@ a{color:inherit}.page{width:min(1140px,calc(100% - 24px));margin:0 auto;padding:
 </div>
 <section class="flow" aria-label="10ステップ操作チュートリアル">
   <div class="card-actions" style="margin-top:0;margin-bottom:16px">
-    <a class="open" href="./index.html?demo=1&tutorial=1" id="tutorialStartLink">First10を開始する</a>
+    <a class="open" href="./owner-demo.html?view=customer" id="tutorialStartLink">お客様予約DEMOを開始する</a>
     <a class="official" href="#tutorialFirst10">10ステップ一覧</a>
   </div>
   <div class="flow-grid" id="tutorialFirst10" aria-label="First10操作ガイド"></div>
@@ -106,13 +106,13 @@ a{color:inherit}.page{width:min(1140px,calc(100% - 24px));margin:0 auto;padding:
 const CONFIG = {
   "systemName": "DPRO PHOTO STUDIO LINE",
   "pageTitle": "DPRO PHOTO STUDIO LINE｜公開操作デモ・画面一覧",
-  "heroCopy": "撮影予約・事前希望から当日撮影、写真セレクト、納品、再注文相談まで。写真館の前後工程を実画面で一続きに確認できます。",
+  "heroCopy": "撮影予約、当日の撮影、写真セレクト・納品、再注文まで、架空データ専用の操作DEMOで体験できます。",
   "officialUrl": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/lp-photo.html",
-  "primaryDemoUrl": "https://dpromstk2000-lab.github.io/dpro-photo-studio-line/index.html",
-  "notice": "公開デモでは実在する氏名・連絡先・住所・お子さま／ペット情報・体調・撮影希望を入力せず、必ず架空の内容を使用してください。実在する写真や個人データは使用しないでください。",
-  "screenIntro": "最初に01の撮影予約・事前希望を確認し、受付iPad→お客様マイページ→オーナーPCの順に進むと、撮影前から納品・再注文まで確認できます。",
+  "primaryDemoUrl": "https://dpromstk2000-lab.github.io/dpro-photo-studio-line/owner-demo.html?view=customer",
+  "notice": "架空データ専用の独立型DEMOです。実予約・実写真・本番API・DB・LINE送信には接続しません。再読み込みで初期化します。実認証・商用本番の検証ではありません。",
+  "screenIntro": "4種類の役割別入口から体験できます。管理画面には日・週・月カレンダーと業務別メニューがあります。",
   "journeyIntro": "撮影前の予約・ヒアリングから、当日進行、撮影後のセレクト・納品・再注文までを確認します。",
-  "adminCode": "",
+  "adminCode": "1234",
   "quickInfo": [
     {
       "label": "CUSTOMER FLOW",
@@ -120,25 +120,25 @@ const CONFIG = {
     },
     {
       "label": "DEMO INFO",
-      "text": "管理系は営業デモ用コード1234。実在写真・個人情報は使用しない。"
+      "text": "管理・受付DEMOコード1234。お客様体験は架空会員のみ。"
     },
     {
       "label": "SCREEN STRUCTURE",
-      "text": "既存の実画面4つで、撮影前〜撮影後の5工程を確認"
+      "text": "オーナーPC・受付／スタッフ・お客様予約・マイページの4入口（同じ模擬データ）"
     }
   ],
   "screens": [
     {
       "step": "01 / お客様 / PRIMARY EXPERIENCE",
       "title": "撮影予約・事前希望",
-      "description": "撮影プラン、オプション、カメラマン、日時、お客様情報、撮影対象者、目的・雰囲気・希望カットまでを予約前に確認できます。",
+      "description": "撮影プラン、日時、架空顧客・撮影対象者、撮影希望を入力する模擬予約を体験できます。",
       "tags": [
         "撮影予約",
         "撮影対象者",
         "事前ヒアリング"
       ],
-      "note": "最初にここを確認。氏名・住所・お子さま／ペット情報・体調等は必ず架空の内容を使用してください。",
-      "url": "https://dpromstk2000-lab.github.io/dpro-photo-studio-line/index.html",
+      "note": "架空データのみ。管理・受付DEMOコード1234。実データや実写真は入力しないでください。",
+      "url": "https://dpromstk2000-lab.github.io/dpro-photo-studio-line/owner-demo.html?view=customer",
       "cta": "撮影予約を開く",
       "officialUrl": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/lp-photo.html"
     },
@@ -151,22 +151,22 @@ const CONFIG = {
         "撮影進行",
         "会計案内"
       ],
-      "note": "営業デモ用管理コード1234。電話・店頭予約を試す場合も架空情報だけを使用してください。",
-      "url": "https://dpromstk2000-lab.github.io/dpro-photo-studio-line/owner-ipad.html?demo=1",
+      "note": "架空データのみ。管理・受付DEMOコード1234。実データや実写真は入力しないでください。",
+      "url": "https://dpromstk2000-lab.github.io/dpro-photo-studio-line/owner-demo.html?view=staff",
       "cta": "受付iPadを開く",
       "officialUrl": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/lp-photo.html"
     },
     {
       "step": "03 / お客様 / AFTER SHOOT",
       "title": "写真セレクト・納品",
-      "description": "予約確認、撮影前案内、写真セレクト、納品状況、追加プリント・アルバムなどの再注文相談をお客様側で確認できます。",
+      "description": "架空会員の予約確認・変更・取消、セレクト・納品状況、追加プリント相談を体験できます。",
       "tags": [
         "写真セレクト",
         "納品確認",
         "再注文相談"
       ],
-      "note": "公開デモでは営業デモ用の架空予約だけを確認し、実在する写真やトークンを使用しないでください。",
-      "url": "https://dpromstk2000-lab.github.io/dpro-photo-studio-line/member.html?demo=1",
+      "note": "架空データのみ。管理・受付DEMOコード1234。実データや実写真は入力しないでください。",
+      "url": "https://dpromstk2000-lab.github.io/dpro-photo-studio-line/owner-demo.html?view=member",
       "cta": "お客様マイページを開く",
       "officialUrl": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/lp-photo.html"
     },
@@ -179,8 +179,8 @@ const CONFIG = {
         "納品管理",
         "再注文・アルバム"
       ],
-      "note": "04と05は同一のオーナーPC画面内で確認します。営業デモ用管理コード1234、架空情報のみ使用してください。",
-      "url": "https://dpromstk2000-lab.github.io/dpro-photo-studio-line/owner.html?demo=1",
+      "note": "架空データのみ。管理・受付DEMOコード1234。実データや実写真は入力しないでください。",
+      "url": "https://dpromstk2000-lab.github.io/dpro-photo-studio-line/owner-demo.html?view=home",
       "cta": "オーナーPCを開く",
       "officialUrl": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/lp-photo.html"
     }
