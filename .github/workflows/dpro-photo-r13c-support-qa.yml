@@ -1,0 +1,127 @@
+name: DPRO PHOTO R13C isolated browser QA
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/dpro-photo-r13c-support-qa.yml'
+permissions:
+  contents: read
+jobs:
+  browser-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install isolated QA dependencies
+        run: |
+          python -m pip install playwright pymupdf
+          python -m playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk
+      - name: Verify R13C without production API calls
+        run: |
+          python - <<'PYQA'
+          from pathlib import Path
+          import re,json,threading,http.server,traceback,os
+          from playwright.sync_api import sync_playwright
+          import fitz
+          W=Path.cwd().resolve();Q=W/'photo-r13c-qa';Q.mkdir(exist_ok=True);results=[];errors=[];external=[];write_requests=[]
+          class H(http.server.SimpleHTTPRequestHandler):
+           def translate_path(self,path):
+            name=path.split('?',1)[0].lstrip('/');p=(W/name).resolve();return str(p if p.is_relative_to(W) else W/'not-found')
+           def log_message(self,*a):pass
+          server=http.server.ThreadingHTTPServer(('127.0.0.1',0),H);threading.Thread(target=server.serve_forever,daemon=True).start();origin=f'http://127.0.0.1:{server.server_port}'
+          def check(name,fn):
+           try: fn();results.append([name,'PASS']);print('PASS',name,flush=True)
+           except Exception as e:results.append([name,'FAIL',str(e)]);print('FAIL',name,str(e),flush=True)
+          with sync_playwright() as p:
+           browser=p.chromium.launch(headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
+           def ctx(w=1440,h=900,touch=False):
+            c=browser.new_context(viewport={'width':w,'height':h},has_touch=touch,is_mobile=touch,locale='ja-JP');c.set_default_timeout(10000)
+            def gate(r):
+             if r.request.method not in ('GET','HEAD'):write_requests.append([r.request.method,r.request.url.split('?')[0]]);r.abort()
+             elif r.request.url.startswith(origin+'/') or r.request.url.startswith(('data:','about:','blob:')):r.continue_()
+             else:external.append([r.request.method,r.request.url.split('?')[0]]);r.abort()
+            c.route('**/*',gate);c.on('page',lambda pg:pg.on('pageerror',lambda e:errors.append(str(e))));return c
+           def load(pg,path):pg.goto(origin+'/'+path,wait_until='domcontentloaded',timeout=12000)
+           def login(pg):
+            load(pg,'owner-demo.html');f=pg.frame_locator('#fullOwner');f.locator('#adminCodeInput').fill('1234');f.locator('#authGate button').filter(has_text='認証する').click();f.locator('#ownerApp').wait_for(state='visible');return f
+           def owner_demo(w,h):
+            c=ctx(w,h,w<700);pg=c.new_page()
+            try:
+             f=login(pg);assert f.locator('#view-dashboard .photo-support-card').count()==3
+             f.locator('[data-view=customers]').click();f.locator('#view-customers.active').wait_for();entry=f.locator('[data-photo-entry]').first;entry.click();d=f.locator('#photoR13CDialog');d.wait_for();assert f.locator('#view-customers.active').count()==1
+             assert d.locator('.photo-support-card').count()==3;cols=d.locator('.photo-support-grid').evaluate('(e)=>getComputedStyle(e).gridTemplateColumns.split(" ").length');assert cols==(1 if w<=650 else 3),(w,cols)
+             pg.screenshot(path=str(Q/f'demo-popup-{w}.png'))
+             for action,path in [('guide','photo-operation-guide-r11.html'),('print','photo-support-print.html')]:
+              try:
+               with pg.expect_popup(timeout=5000) as popup:d.locator('[data-photo-support='+action+']').click()
+               child=popup.value
+              except Exception:
+               fallback=pg.locator('#photoSupportDialog');assert fallback.is_visible(), 'No popup or explicit fallback'
+               with pg.expect_popup(timeout=5000) as popup:pg.locator('#photoSupportTab').click()
+               child=popup.value;pg.locator('#photoSupportClose').click()
+              child.wait_for_load_state('domcontentloaded');assert path in child.url and 'role=owner' in child.url,child.url
+              child.locator('#closeGuide' if action=='guide' else '#closePrint').click();child.wait_for_event('close',timeout=2000) if not child.is_closed() else None;assert d.is_visible();assert f.locator('#view-customers.active').count()==1
+             d.locator('.photo-close').click();assert not d.is_visible();assert f.locator('#view-customers.active').count()==1
+             entry.click();d.locator('[data-photo-support=learn]').click();card=f.locator('#photo-learn-card');card.wait_for();assert len(c.pages)==1 and not d.is_visible()
+             for i in range(10):
+              assert f.locator('[data-photo-learn-highlight]').count()==1,(w,i)
+              assert str(i+1)+' / 10' in card.inner_text(),(w,i)
+              rr=card.evaluate('(e)=>{let a=e.getBoundingClientRect(),b=document.querySelector("[data-photo-learn-highlight]").getBoundingClientRect();return [a.left,a.top,a.right,a.bottom,innerWidth,innerHeight,Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top))]}');assert rr[0]>=-1 and rr[1]>=-1 and rr[2]<=rr[4]+1 and rr[3]<=rr[5]+1 and rr[6]<20,(w,i,rr)
+              if i==0:pg.screenshot(path=str(Q/f'tutorial-{w}.png'))
+              card.locator('[data-learn-next]').click()
+             assert not card.count();assert f.locator('#view-customers.active').count()==1
+            finally:c.close()
+           for w,h in [(1440,900),(768,1024),(390,844),(320,640)]:check(f'demo popup + tabs + tutorial 10 steps + return {w}',lambda w=w,h=h:owner_demo(w,h))
+           def guide(w):
+            c=ctx(w,900,w<700);pg=c.new_page()
+            try:
+             for role,n in zip(['owner','ipad','staff','member','booking'],[20,5,6,6,4]):
+              load(pg,'photo-operation-guide-r11.html?role='+role+'&opened=1&demo=1');sec=pg.locator('section[data-role='+role+']');assert sec.is_visible();assert sec.locator('article').count()==n
+              for i in range(1,n+1):
+               if w<=740:sec.locator('select').select_option(f'{role}-{i}')
+               else:sec.locator(f'[data-topic={role}-{i}]').click()
+               assert sec.locator(f'article#{role}-{i}').is_visible()
+              assert sec.locator('.faq-panel').is_visible();assert pg.locator('#closeGuide').inner_text()=='このタブを閉じる'
+            finally:c.close()
+           for w in [1440,768,390,320]:check(f'all 41 guide topics + FAQ {w}',lambda w=w:guide(w))
+           def printing():
+            c=ctx();pg=c.new_page();pg.add_init_script('window.__prints=0;window.print=()=>{window.__prints+=1;}');
+            try:
+             for role,n in zip(['owner','ipad','staff','member','booking'],[20,5,6,6,4]):
+              for typ,sel in [('quick','a.action'),('detail','a.detail-action')]:
+               load(pg,'photo-support-print.html?role='+role+'&mode=choose&opened=1&demo=1');assert pg.locator('#print-index').is_visible();tile=pg.locator('.tile.r13c-selected');assert tile.count()==1
+               tile.locator(sel).click();section=pg.locator('[data-'+typ+'='+role+']');section.wait_for(state='visible');pg.evaluate('()=>{window.__prints=0;window.print=()=>{window.__prints+=1;};}');section.locator('[data-print]').click();assert pg.evaluate('()=>window.__prints')==1;path=Q/f'{role}-{typ}.pdf';pg.pdf(path=str(path),prefer_css_page_size=True,print_background=True)
+               with fitz.open(path) as doc:
+                assert typ!='quick' or len(doc)==1,(role,typ,len(doc));assert all(abs(x.rect.width-595.3)<2 and abs(x.rect.height-841.9)<2 and len(x.get_text())>20 for x in doc)
+                if typ=='detail':
+                 heads=section.locator('.detail-topic h3').all_text_contents();assert len(heads)==n
+                 norm=lambda s:re.sub(r'\s+','',s);txt=norm(''.join(x.get_text() for x in doc));assert all(norm(x) in txt for x in heads)
+            finally:c.close()
+           check('10 print buttons and PDFs',printing)
+           def lite(role):
+            c=ctx();pg=c.new_page()
+            try:
+             load(pg,'owner-demo-lite.html?view='+role)
+             if role=='staff':pg.locator('#code').fill('1234');pg.locator('#login button').click()
+             pg.locator('#app').wait_for();pg.locator('[data-photo-entry]').click();d=pg.locator('#photoR13CDialog');assert d.is_visible();assert 'role='+({'staff':'staff','member':'member','customer':'booking'}[role]) in d.locator('[data-photo-support=guide]').get_attribute('href');d.locator('.photo-close').click();assert not d.is_visible()
+            finally:c.close()
+           for r in ['staff','member','customer']:check('lite role modal '+r,lambda r=r:lite(r))
+           browser.close()
+          server.shutdown();(Q/'report.json').write_text(json.dumps({'results':results,'external_blocked':external,'write_attempts':write_requests,'page_errors':errors},ensure_ascii=False,indent=2));print('TOTAL',len(results),sum(x[1]=='PASS' for x in results),'errors',errors[:5],flush=True)
+          assert all(x[1]=='PASS' for x in results) and not write_requests and not errors, 'R13C QA failed; inspect artifact'
+          PYQA
+      - name: Upload isolated QA evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dpro-photo-r13c-browser-qa
+          path: photo-r13c-qa/
+          if-no-files-found: warn
+          retention-days: 7
