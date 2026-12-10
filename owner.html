@@ -469,7 +469,7 @@
 /* DPRO PHOTO common UI R1: isolated styles */
 .photo-common-back{margin:0 0 12px}.pc-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}.pc-controls button,.pc-cell button{font:inherit;border:1px solid #c9dfda;background:#fff;color:#103f3c;border-radius:8px;min-height:42px;padding:8px;cursor:pointer}.pc-controls button[aria-pressed=true]{background:#176749;color:white}.pc-controls button:disabled{opacity:.5}.pc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:14px 0}.pc-wd{text-align:center;font-size:12px}.pc-cell{min-width:0;min-height:70px;border:1px solid #d5e4df;border-radius:9px;padding:4px;overflow-wrap:anywhere}.pc-cell button{width:100%;min-width:0;padding:4px}.pc-cell small{display:block;font-size:11px}.pc-selected{background:#e2f1e7;border:2px solid #176749}.pc-note{font-size:13px;color:#536d63}.pc-entry{display:grid;gap:6px;padding:10px;border-bottom:1px solid #d5e4df;overflow-wrap:anywhere}.pc-entry button{justify-self:start}.stat-card[data-view-jump]{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;min-width:0;overflow-wrap:anywhere}.stat-card[data-view-jump]:focus-visible{outline:3px solid #176749}.stat-card[data-view-jump] strong{display:flex;gap:4px;align-items:baseline;flex-wrap:wrap;line-height:1.3}.photo-common-guide{margin-top:auto;border-top:1px solid #c9dfda;padding:10px 0}.photo-common-guide .nav-btn{width:100%}@media(max-width:760px){.pc-cell{padding:2px}.pc-cell button{font-size:10px;padding:2px}.pc-cell small{font-size:10px}}@media print{body:has(#view-calendar.active) .topbar,body:has(#view-calendar.active) .sidebar,body:has(#view-calendar.active) .pc-controls,body:has(#view-calendar.active) .photo-common-back,body:has(#view-calendar.active) .pc-entry button{display:none!important}body:has(#view-calendar.active) .layout{display:block!important}body:has(#view-calendar.active) .content{padding:0!important}}
   </style>
-</head>
+<style id="photo-support-style">.photo-support{margin:16px 0;padding:16px;border:1px solid #c8ded7;border-radius:14px;background:#fff}.photo-support h3{margin:0 0 4px;font-size:18px;color:#174f46}.photo-support p{margin:0 0 12px;color:#4d6d64;font-size:14px}.photo-support-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.photo-support-card{font:inherit;display:flex;flex-direction:column;gap:5px;text-align:left;min-width:0;min-height:96px;padding:14px;background:#f3f8f6;color:#174f46;border:1px solid #b9d7cd;border-radius:10px;text-decoration:none;cursor:pointer;overflow-wrap:anywhere}.photo-support-card strong{font-size:16px}.photo-support-card span{font-size:13px;color:#49685f;line-height:1.5}.photo-support-card:hover,.photo-support-card:focus-visible{border-color:#176749;background:#e2f0eb;outline:2px solid #176749;outline-offset:2px}@media(max-width:700px){.photo-support-grid{grid-template-columns:1fr}.photo-support-card{min-height:68px}.photo-support{padding:12px}}@media print{.photo-support{display:none!important}}</style></head>
 <body>
   <main id="authGate" class="auth-page">
     <section class="auth-hero">
@@ -526,7 +526,7 @@
           <button class="nav-btn" data-view="post" type="button"><span class="nav-icon">後</span><span>セレクト・納品</span><span id="navPostBadge" class="nav-badge">-</span></button>
           <button class="nav-btn" data-view="tasks" type="button"><span class="nav-icon">✓</span><span>タスク・再注文</span><span id="navTaskBadge" class="nav-badge">-</span></button>
           <button class="nav-btn" data-view="settings" type="button"><span class="nav-icon">設</span><span>店舗設定</span></button>
-          <a class="nav-btn" href="./photo-operation-guide-r11.html?role=owner" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:flex;align-items:center;gap:8px">操作ガイド</a>
+          <button class="nav-btn" data-view="guide" type="button"><span class="nav-icon">案</span><span>操作サポート</span></button>
         </nav>
         <div class="sidebar-footer">DPROフォトスタジオ<br />写真館業務管理システム</div>
       </aside>
@@ -538,6 +538,7 @@
             <div class="page-actions"><button class="btn btn-secondary" data-view-jump="today" type="button">今日の撮影を開く</button></div>
           </div>
           <div id="dashboardStats" class="stats-grid"></div>
+<section class="photo-support" aria-label="操作サポート"><h3>操作サポート</h3><p>初めての方・操作にお困りの方は、目的に合わせてお選びください。</p><div class="photo-support-grid"><a class="photo-support-card" href="./photo-operation-guide-r11.html?role=demo" target="_blank" rel="noopener noreferrer"><strong>役割別操作ガイド ›</strong><span>必要な業務を選んで、詳しい操作方法を確認。</span></a><a class="photo-support-card" href="./owner-demo.html?view=home&learn=1" target="_blank" rel="noopener noreferrer"><strong>体験型チュートリアル ›</strong><span>架空DEMOの実画面を順番に確認。</span></a><a class="photo-support-card" href="./photo-support-print.html" target="_blank" rel="noopener noreferrer"><strong>印刷用操作マニュアル ›</strong><span>A4早見表・役割別詳細マニュアル。</span></a></div></section>
           <div class="dashboard-grid">
             <div class="stack">
               <section class="panel">
@@ -581,7 +582,7 @@
         </section>
 
         <section id="view-calendar" class="view"><div class="page-head"><div><h2>撮影予約カレンダー</h2><p>日・週・月の撮影予定。予約状態は既存の予約一覧から取得します。</p></div></div><section class="panel" id="photoCommonCalendar"></section></section>
-        <section id="view-guide" class="view"><div class="page-head"><div><h2>操作ガイド</h2><p>撮影予約から納品、再注文・顧客フォローまで</p></div></div><section class="panel"><p><a class="btn btn-neutral" href="./photo-operation-guide-r11.html?role=owner" target="_blank" rel="noopener noreferrer">操作ガイド</a>（役割別・業務別の詳しい手順）</p><p>カレンダーから日付を選択し、当日の撮影または電話・店頭予約へ進んでください。</p><p>予約一覧 → 受付・撮影進行 → 撮影カルテ → セレクト・納品 → 再注文・顧客フォロー。</p><p><a href="DPRO_TUTORIAL_PHOTO_QUICK_START_V1.0.pdf" target="_blank" rel="noopener">クイックスタートPDF</a>　<a href="DPRO_TUTORIAL_PHOTO_DETAILED_MANUAL_V1.0.pdf" target="_blank" rel="noopener">詳細マニュアルPDF</a></p></section></section>
+        <section id="view-guide" class="view"><div class="page-head"><div><h2>操作サポート</h2><p>必要な説明・練習・印刷資料を選択してください。</p></div></div><section class="photo-support" aria-label="操作サポート"><h3>操作サポート</h3><p>初めての方・操作にお困りの方は、目的に合わせてお選びください。</p><div class="photo-support-grid"><a class="photo-support-card" href="./photo-operation-guide-r11.html?role=demo" target="_blank" rel="noopener noreferrer"><strong>役割別操作ガイド ›</strong><span>必要な業務を選んで、詳しい操作方法を確認。</span></a><a class="photo-support-card" href="./owner-demo.html?view=home&learn=1" target="_blank" rel="noopener noreferrer"><strong>体験型チュートリアル ›</strong><span>架空DEMOの実画面を順番に確認。</span></a><a class="photo-support-card" href="./photo-support-print.html" target="_blank" rel="noopener noreferrer"><strong>印刷用操作マニュアル ›</strong><span>A4早見表・役割別詳細マニュアル。</span></a></div></section></section>
         <section id="view-reservations" class="view">
           <div class="page-head">
             <div><h2>予約一覧</h2><p>日付・予約状態・来店状態・撮影後状態で絞り込めます。</p></div>
