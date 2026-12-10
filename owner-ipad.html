@@ -854,7 +854,7 @@
       .card-actions .btn { grid-column: auto !important; }
     }
   </style>
-</head>
+<style id="photo-r13c-style">.photo-support{margin:12px 0;padding:16px;background:#fff;border:1px solid #c8ded7;border-radius:12px;color:#163e31}.photo-support h3{font-size:18px;margin:0 0 4px;color:#174f46}.photo-support p{margin:0 0 12px;font-size:14px;color:#4d6d64}.photo-support-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.photo-support-card{display:block!important;font:inherit;min-width:0;min-height:100px;padding:12px;text-align:left;text-decoration:none;cursor:pointer;border-radius:9px;border:1px solid #b8d6c3;background:#f7fcf8;color:#174c3c;overflow-wrap:anywhere;line-height:1.5}.photo-support-card strong,.photo-support-card span,.photo-support-card small{display:block;color:inherit}.photo-support-card strong{font-size:16px}.photo-support-card span{font-size:14px;margin-top:4px}.photo-support-card small{font-size:12px;font-weight:700;margin-top:9px;padding-top:7px;border-top:1px solid currentColor}.photo-support-card[data-photo-support=guide]{border-color:#b5cde5;background:#f3f8ff;color:#17477b}.photo-support-card[data-photo-support=print]{border-color:#e6cfaa;background:#fffbf2;color:#745016}.photo-support-card:hover{box-shadow:0 2px 9px #153f3420}.photo-support-card:focus-visible,.photo-r13c-dialog button:focus-visible{outline:3px solid #cb951f;outline-offset:2px}.photo-r13c-dialog{position:fixed;inset:0;width:min(780px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 24px);margin:auto;padding:16px;border:0;border-radius:14px;overflow:auto;color:#163e31;background:#fff}.photo-r13c-dialog::backdrop{background:#0008}.photo-r13c-dialog>.photo-close{display:block;margin:0 0 0 auto;min-height:44px;padding:8px 16px;border:1px solid #b9cbbf;background:#fff;color:#174c3c;border-radius:8px;font:inherit;cursor:pointer}.photo-r13c-dialog .photo-support{margin:8px 0 0;border:0;padding:4px}.photo-r13c-dialog .photo-support-grid{gap:10px}.photo-support-entry{min-height:44px;cursor:pointer}@media(max-width:650px){.photo-support-grid{grid-template-columns:1fr}.photo-support-card{min-height:72px}.photo-r13c-dialog{padding:12px}}@media print{.photo-support,.photo-r13c-dialog,.photo-support-entry{display:none!important}}</style></head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
@@ -907,7 +907,7 @@
           <button id="manualBookingToolbarBtn" class="btn btn-primary" type="button">＋ 電話・店頭予約</button>
           <button id="todayBtn" class="btn btn-secondary" type="button">今日へ戻る</button>
           <button id="loadBtn" class="btn btn-neutral" type="button">予約を表示</button>
-          <a class="btn btn-neutral" href="./photo-operation-guide-r11.html?role=ipad" target="_blank" rel="noopener noreferrer">操作ガイド</a>
+          <button type="button" class="btn btn-neutral photo-support-entry" data-photo-entry="1">操作サポート</button>
         </div>
       </section>
 
@@ -3235,5 +3235,5 @@
     tryAutoStart();
   })();
   </script>
-</body>
+<dialog id="photoR13CDialog" class="photo-r13c-dialog" aria-label="操作サポート"><button class="photo-close" type="button">閉じる</button><section class="photo-support" aria-label="操作サポート"><h3>操作サポート</h3><p>目的に合わせてお選びください。<br>チュートリアルは管理者PCの架空DEMOを使用します。</p><div class="photo-support-grid"><a class="photo-support-card" data-photo-support="guide" href="./photo-operation-guide-r11.html?role=ipad&amp;opened=1" target="_blank" rel="noopener noreferrer"><strong>役割別操作ガイド</strong><span>調べる｜必要な業務の手順を確認</span><small>別タブで開く ↗</small></a><a class="photo-support-card" data-photo-support="learn" href="./owner-demo.html?view=home&amp;learn=1" target="_blank" rel="noopener noreferrer"><strong>体験型チュートリアル</strong><span>覚える｜実際の画面で操作を学ぶ</span><small>別タブで開く ↗</small></a><a class="photo-support-card" data-photo-support="print" href="./photo-support-print.html?role=ipad&amp;opened=1&amp;mode=choose" target="_blank" rel="noopener noreferrer"><strong>印刷用操作マニュアル</strong><span>印刷する｜かんたん操作・詳細操作</span><small>別タブで開く ↗</small></a></div></section></dialog><script id="photo-r13c-entry">(()=>{'use strict';const d=document.getElementById('photoR13CDialog');if(!d)return;let opener=null;document.addEventListener('click',e=>{const b=e.target.closest('[data-photo-entry]');if(!b)return; e.preventDefault();opener=b;if(!d.open)d.showModal();});d.querySelector('.photo-close').onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d)d.close();});d.addEventListener('close',()=>{if(opener?.isConnected)opener.focus({preventScroll:true});});})();</script></body>
 </html>
